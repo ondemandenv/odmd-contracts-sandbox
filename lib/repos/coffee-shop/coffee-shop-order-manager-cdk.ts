@@ -14,6 +14,24 @@ export class CoffeeShopOrderManagerEnver extends OdmdEnverCdk {
                 targetAWSRegion: string, targetRevision: SRC_Rev_REF) {
         super(owner, targetAWSAccountID, targetAWSRegion, targetRevision);
 
+        /**
+         * Pilot opt-in (2026-12-09): the first sbx enver on tp-14's ARC scale set.
+         *
+         * Why this enver: it is a deployed service with a pp-stack, so a bad pilot cannot block the
+         * contracts publish — that build stays on `ubuntu-latest`, as kk's does.
+         *
+         * `allowPush` is OFF for the first run: the point of the pilot is placement + the model call,
+         * not letting an agent commit to a public sample repo. Turn it on once a run is green.
+         *
+         * Budget: 60 tool calls / $3, half of kk's measured pilot budget (120 / $5).
+         *
+         * The field is declared by `OdmdEnver` (base 0.1.18+); this class only sets it. The label is
+         * the scale set in odmd-seed/gh-actions `customers/odmd-sbx.ts`.
+         */
+        this.agentOptIn = {
+            enabled: true as const, runnerLabel: 'odmd-sbx-tp-14', allowPush: false as const,
+            maxSteps: 60, maxCostUsd: 3,
+        }
 
         const foundationCdk = owner.contracts.coffeeShopFoundationCdk.theOne;
         this.eventBus = new OdmdCrossRefConsumer(this, 'eventBus', foundationCdk.eventBusSrc);
