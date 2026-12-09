@@ -20,17 +20,20 @@ export class CoffeeShopOrderManagerEnver extends OdmdEnverCdk {
          * Why this enver: it is a deployed service with a pp-stack, so a bad pilot cannot block the
          * contracts publish — that build stays on `ubuntu-latest`, as kk's does.
          *
-         * `allowPush` is OFF for the first run: the point of the pilot is placement + the model call,
-         * not letting an agent commit to a public sample repo. Turn it on once a run is green.
+         * `allowPush` is ON, same reasoning as kk's pilot: a session's memory is its own commits on
+         * the branch, so with push off every run starts from zero history. The action guards the loop
+         * it enables (push only when the run kept code or changed its conclusion; `max-cycles` bounds
+         * the session).
          *
-         * Budget: 60 tool calls / $3, half of kk's measured pilot budget (120 / $5).
+         * Budget: 120 tool calls / $3. The first run (60 steps, push off) used 62 calls and $0.0352
+         * on deepseek-flash, so 120 calls stays far inside the dollar cap.
          *
          * The field is declared by `OdmdEnver` (base 0.1.18+); this class only sets it. The label is
          * the scale set in odmd-seed/gh-actions `customers/odmd-sbx.ts`.
          */
         this.agentOptIn = {
-            enabled: true as const, runnerLabel: 'odmd-sbx-tp-14', allowPush: false as const,
-            maxSteps: 60, maxCostUsd: 3,
+            enabled: true as const, runnerLabel: 'odmd-sbx-tp-14', allowPush: true as const,
+            maxSteps: 120, maxCostUsd: 3,
         }
 
         const foundationCdk = owner.contracts.coffeeShopFoundationCdk.theOne;
