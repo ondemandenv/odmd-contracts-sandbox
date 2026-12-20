@@ -37,8 +37,17 @@ export class OndemandContractsSandbox extends OndemandContracts<AccountsSbx, Git
         return new OdmdBuildContractsSbx(this);
     }
 
+    private static _inst: OndemandContractsSandbox
+    public static get inst(): OndemandContractsSandbox {
+        return this._inst
+    }
+
     constructor(app: App) {
         super(app, 'OndemandContractsSandbox');
+        if (OndemandContractsSandbox._inst) {
+            throw new Error('not allowed')
+        }
+        OndemandContractsSandbox._inst = this;
     }
 
     protected initializeBuilds(): void {

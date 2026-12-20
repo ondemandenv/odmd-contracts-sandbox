@@ -25,6 +25,18 @@ export class CoffeeShopFoundationEnver extends OdmdEnverCdk {
     constructor(owner: OdmdBuild<OdmdEnverCdk>, targetAWSAccountID: string,
                 targetAWSRegion: string, targetRevision: SRC_Rev_REF) {
         super(owner, targetAWSAccountID, targetAWSRegion, targetRevision);
+        /**
+         * Producer-side agent opt-in (gh-actions#36): the foundation enver is the upstream producer the
+         * coffeeShopOrderManager request channel asks to redeploy. With the agent step wired, the
+         * incoming `request` entry is rendered in its prompt as a first-class change entry instead of
+         * only triggering a blind redeploy.
+         *
+         * Same sbx pilot runner/budget as `CoffeeShopOrderManagerEnver` (tp-14 ARC scale set).
+         */
+        this.agentOptIn = {
+            enabled: true as const, runnerLabel: 'odmd-sbx-tp-14', allowPush: true as const,
+            maxSteps: 120, maxCostUsd: 3,
+        }
         this.eventBusSrc = new EvBusSrcRefProducer(this, 'bus-src')
         this.configTableName = new EvBusSrcRefProducer(this, 'config-table')
         this.countTableName = new EvBusSrcRefProducer(this, 'count-table')
