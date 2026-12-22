@@ -12,6 +12,16 @@ export class OdmdEnverUserAuthSbx extends OdmdEnverUserAuth {
     constructor(owner: OdmdBuildUserAuthSbx, targetAWSAccountID: string, targetAWSRegion: string, targetRevision: SRC_Rev_REF) {
         super(owner, targetAWSAccountID, targetAWSRegion, targetRevision);
 
+        /**
+         * Agent opt-in on the sbx user-auth enver/branch (`odmd-sbx`). Same sbx pilot runner/budget
+         * as the coffee-shop envers: tp-14 ARC scale set, 120 tool calls / $3, push ON so the
+         * session's own commits carry its memory across runs.
+         */
+        this.agentOptIn = {
+            enabled: true as const, runnerLabel: 'odmd-sbx-tp-14', allowPush: true as const,
+            maxSteps: 120, maxCostUsd: 3,
+        }
+
         // this.productsReplicaToRegions.add('us-west-1');
         // this.productsReplicaToRegions.add('us-west-2');
 
